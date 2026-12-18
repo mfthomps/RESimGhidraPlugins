@@ -3,6 +3,7 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.List;
+import java.time.LocalDate;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -90,6 +91,7 @@ public class ArtifactDumper {
             parent_file.mkdirs();
         }
 
+        dumpMeta(analysis_file + ".meta", program, orig_base);
         dumpFunctions(analysis_file + ".funs", program);
         dumpBlocks(analysis_file + ".blocks", program);
         dumpExternals(analysis_file + ".imports", program);
@@ -456,6 +458,23 @@ public class ArtifactDumper {
             Msg.debug(ArtifactDumper.class, "Json of basic blocks written to " + outpath);
         } catch (IOException e) {
             Msg.error(ArtifactDumper.class, "Failed writing blocks", e);
+        }
+    }
+    public static void dumpMeta(String outpath, Program for_program, long original_start) {
+
+        File outputFile = new File(outpath);
+        Gson gson = new GsonBuilder().setPrettyPrinting().create();
+
+        try (JsonWriter jsonWriter = new JsonWriter(new FileWriter(outputFile))) {
+            JsonObject meta = new JsonObject();
+            meta.addProperty("image_base", original_start);
+            meta.addProperty("analysis_by", "Ghidra");
+            String date = LocalDate.now().toString();
+            meta.addProperty("date", date);
+            gson.toJson(meta, jsonWriter);
+            Msg.debug(ArtifactDumper.class, "Json of meta data written to " + outpath);
+        } catch (IOException e) {
+            Msg.error(ArtifactDumper.class, "Failed writing meta", e);
         }
     }
 }
