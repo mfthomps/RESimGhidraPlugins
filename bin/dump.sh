@@ -9,7 +9,7 @@ if [ -z "$RESIM_IMAGE" ]; then
 fi
 project_name=$1
 file=$2
-echo 'file is $file'
+echo "Dumping artifacts for $file"
 $GHIDRA/support/analyzeHeadless /home/mike $project_name \
     -process "$file" \
     -noanalysis \
